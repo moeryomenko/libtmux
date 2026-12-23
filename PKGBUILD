@@ -3,7 +3,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc='Direct Unix socket client library for tmux 3.8a'
 arch=('x86_64')
-# The source repository does not declare a distribution license.
+license=('Apache-2.0')
 depends=('glibc')
 makedepends=('git')
 checkdepends=('pkgconf' 'strace' 'tmux')
