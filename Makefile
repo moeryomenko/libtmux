@@ -4,21 +4,37 @@ LIBDIR ?= $(PREFIX)/lib
 INCLUDEDIR ?= $(PREFIX)/include
 PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
 CFLAGS ?= -O2 -Wall -Wextra
+PYTHON ?= python3
 
 SONAME := libtmux.so.$(firstword $(subst ., ,$(VERSION)))
 SO := libtmux.so.$(VERSION)
 SRC := $(wildcard src/*.c vendor/imsg/*.c)
 OBJ := $(SRC:%.c=build/%.o)
-EXAMPLES := $(patsubst examples/%.c,build/examples/%,$(wildcard examples/*.c))
+EXAMPLE_SRC := $(wildcard examples/*.c)
+EXAMPLES := $(EXAMPLE_SRC:%.c=build/%)
 LIBS := build/libtmux.a build/libtmux.so
 
-.PHONY: all examples check install clean FORCE
+C_STANDARD := -std=c17
+LIB_COMPILE = $(CC) -Iinclude -Isrc -Ivendor/imsg $(CPPFLAGS) $(CFLAGS) $(C_STANDARD) -fPIC -fvisibility=hidden -MMD -MP
+EXAMPLE_COMPILE = $(CC) -Iinclude $(CPPFLAGS) $(CFLAGS) $(C_STANDARD)
+TEST_COMPILE = $(CC) $(CFLAGS) $(C_STANDARD) -Iinclude -Isrc
+
+.PHONY: all examples check install clean lsp FORCE
 all: $(LIBS) build/libtmux.pc
 examples: $(EXAMPLES)
 
+# Pass each source and its quoted compiler command as a pair.
+shell_quote = '$(subst ','"'"',$(1))'
+lsp_entries = $(foreach file,$(1),$(call shell_quote,$(file)) $(call shell_quote,$(2) -c $(file) -o build/$(file:.c=.o)))
+lsp:
+	@$(PYTHON) tools/compile_commands.py \
+		$(call lsp_entries,$(SRC),$(LIB_COMPILE)) \
+		$(call lsp_entries,$(EXAMPLE_SRC),$(EXAMPLE_COMPILE)) \
+		$(call lsp_entries,$(wildcard tests/*.c),$(TEST_COMPILE))
+
 build/%.o: %.c Makefile
 	@mkdir -p $(@D)
-	$(CC) -Iinclude -Isrc -Ivendor/imsg $(CPPFLAGS) $(CFLAGS) -std=c17 -fPIC -fvisibility=hidden -MMD -MP -c $< -o $@
+	$(LIB_COMPILE) -c $< -o $@
 
 ifeq ($(strip $(wildcard src/*.c)),)
 $(LIBS) build/$(SO): missing-source
@@ -48,7 +64,7 @@ build/libtmux.pc: libtmux.pc.in Makefile FORCE
 
 build/examples/%: examples/%.c include/tmux.h build/libtmux.so Makefile
 	@mkdir -p $(@D)
-	$(CC) -Iinclude $(CPPFLAGS) $(CFLAGS) -std=c17 $< $(LDFLAGS) -Lbuild -ltmux $(LDLIBS) -o $@
+	$(EXAMPLE_COMPILE) $< $(LDFLAGS) -Lbuild -ltmux $(LDLIBS) -o $@
 
 check: examples
 check: private override DESTDIR := $(CURDIR)/build/stage

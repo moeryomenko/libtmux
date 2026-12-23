@@ -16,6 +16,8 @@ make install PREFIX=/usr/local
 ```
 
 `CC`, `AR`, `CPPFLAGS`, `CFLAGS`, `LDFLAGS`, and `LDLIBS` may be overridden.
+Run `make lsp` with Python 3 available to generate `compile_commands.json`
+for clangd. Repeat with the same compiler and flags when your build settings change.
 `PREFIX`, `LIBDIR`, `INCLUDEDIR`, `PKGCONFIGDIR`, and `DESTDIR` control
 installation. For example, `make install PREFIX=/opt/libtmux
 LIBDIR=/opt/libtmux/lib64 DESTDIR=/tmp/stage` stages an installation.
