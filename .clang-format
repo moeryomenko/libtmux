@@ -1,0 +1,27 @@
+BasedOnStyle: LLVM
+UseTab: Always
+TabWidth: 8
+IndentWidth: 8
+ContinuationIndentWidth: 8
+ColumnLimit: 80
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+IndentExternBlock: NoIndent
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+AlignOperands: DontAlign
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortRecordOnASingleLine: Never
+BreakStringLiterals: false
+ReflowComments: Never
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<(control_event|epoll_loop|tmux|transport)\.h>$'
+    Priority: 0
+  - Regex: '.*'
+    Priority: 1
+SortIncludes:
+  Enabled: true

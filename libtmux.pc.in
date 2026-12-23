@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=@LIBDIR@
+includedir=@INCLUDEDIR@
+
+Name: libtmux
+Description: Direct Unix socket client for tmux
+Version: @VERSION@
+Libs: -L${libdir} -ltmux
+Cflags: -I${includedir}
