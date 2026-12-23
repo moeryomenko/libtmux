@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "libtmux",
+  "project_id": "892ee3f4-f3ea-4a21-99a6-145ebe511ff4"
+}
